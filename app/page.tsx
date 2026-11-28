@@ -25,7 +25,6 @@ export default function HomePage() {
     <TumLiveShell searchQuery={searchQuery} onSearchChange={setSearchQuery}>
       <div className="flex min-h-full flex-col justify-between px-4 pb-6 pt-4 sm:px-8">
         <div className="space-y-8">
-          {/* Greeting */}
           <h1 className="text-2xl font-bold tracking-tight text-white">
             Moin Student, nice to see you! 👋
           </h1>

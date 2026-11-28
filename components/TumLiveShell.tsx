@@ -66,7 +66,6 @@ export function TumLiveShell({
           </div>
         </div>
 
-        {/* Right Icons: Notification Bell + User Avatar */}
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -100,12 +99,10 @@ export function TumLiveShell({
         </div>
       </header>
 
-      {/* Main Layout: Minimal Left Sidebar + Content */}
       <div className="flex min-h-0 flex-1">
         {leftBar && (
           <aside className="hidden w-60 shrink-0 flex-col justify-between bg-[#0b111e] px-4 pb-4 pt-3 lg:flex">
             <div className="space-y-6 overflow-y-auto pr-1">
-              {/* Semesters */}
               <div>
                 <div className="mb-2.5 flex items-center gap-2 px-2 text-xs font-semibold text-slate-200">
                   <svg
@@ -168,7 +165,6 @@ export function TumLiveShell({
                 </div>
               </div>
 
-              {/* Public Courses */}
               <div>
                 <div className="mb-2.5 flex items-center gap-2 px-2 text-xs font-semibold text-slate-200">
                   <svg
@@ -228,7 +224,6 @@ export function TumLiveShell({
               </div>
             </div>
 
-            {/* Bottom Sidebar Footer */}
             <div className="flex flex-wrap gap-x-3 gap-y-1 pt-4 text-[11px] text-slate-500">
               <span className="cursor-pointer hover:text-slate-300">About</span>
               <span className="cursor-pointer hover:text-slate-300">
@@ -242,7 +237,6 @@ export function TumLiveShell({
           </aside>
         )}
 
-        {/* Scrollable Main Content */}
         <main className="flex-1 overflow-y-auto bg-[#0b111e]">{children}</main>
       </div>
     </div>

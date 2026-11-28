@@ -45,6 +45,7 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
 export function WatchViewClient({ stream }: WatchViewClientProps) {
   const [selectedTab, setSelectedTab] = useState<Tab>("sections");
   const [currentTime, setCurrentTime] = useState(0);
+  const [playCount, setPlayCount] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   function seekTo(seconds: number): boolean {
@@ -57,7 +58,6 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
     ) {
       return false;
     }
-    // Check the actual seekable range, including the DVR window of live streams.
     for (let index = 0; index < video.seekable.length; index += 1) {
       if (
         seconds >= video.seekable.start(index) &&
@@ -75,7 +75,11 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
     <TumLiveShell leftBar={false}>
       <div className="ml-15 mr-5 flex flex-col gap-6 p-4 sm:p-6 xl:flex-row">
         <div className="min-w-0 max-w-300 flex-1 space-y-5">
-          <VideoPlayer videoRef={videoRef} onTimeUpdate={setCurrentTime} />
+          <VideoPlayer
+            videoRef={videoRef}
+            onTimeUpdate={setCurrentTime}
+            onPlay={() => setPlayCount((n) => n + 1)}
+          />
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
@@ -182,7 +186,11 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
             </div>
           ) : selectedTab === "transcript" ? (
             <div className={"flex min-h-0 flex-1 flex-col"}>
-              <Transcript currentTime={currentTime} seekTo={seekTo} />
+              <Transcript
+                currentTime={currentTime}
+                playCount={playCount}
+                seekTo={seekTo}
+              />
             </div>
           ) : null}
         </aside>

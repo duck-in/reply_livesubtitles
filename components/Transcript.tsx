@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface TranscriptProps {
   currentTime: number;
+  playCount?: number;
   seekTo: (seconds: number) => boolean;
 }
 
@@ -22,7 +23,11 @@ function secondsToString(seconds: number): string {
     : `${mm}:${ss}`;
 }
 
-export function Transcript({ currentTime, seekTo }: TranscriptProps) {
+export function Transcript({
+  currentTime,
+  playCount = 0,
+  seekTo,
+}: TranscriptProps) {
   const [data, setData] = useState<IndexedSegment[] | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState("");
   const activeRef = useRef<HTMLParagraphElement | null>(null);
@@ -54,11 +59,15 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
       (i) => currentTime >= i.startSeconds && currentTime < i.endSeconds,
     )?.id ?? null;
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const isSearching = normalizedQuery.length > 0;
+
   useEffect(() => {
+    if (isSearching) return;
     const el = activeRef.current;
     if (!activeId || !el || el.offsetParent === null) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [activeId]);
+  }, [activeId, isSearching, playCount]);
 
   if (data === undefined) {
     return (
@@ -68,8 +77,7 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
     );
   }
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleSegments = normalizedQuery
+  const visibleSegments = isSearching
     ? data.filter(
         (i) =>
           i.text.toLowerCase().includes(normalizedQuery) ||
