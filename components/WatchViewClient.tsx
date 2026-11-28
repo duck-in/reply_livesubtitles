@@ -187,6 +187,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           ) : selectedTab === "transcript" ? (
             <div className={"flex min-h-0 flex-1 flex-col"}>
               <Transcript
+                lectureId={stream.id}
                 currentTime={currentTime}
                 playCount={playCount}
                 seekTo={seekTo}

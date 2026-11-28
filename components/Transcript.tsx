@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface TranscriptProps {
+  lectureId: string;
   currentTime: number;
   playCount?: number;
   seekTo: (seconds: number) => boolean;
@@ -24,6 +25,7 @@ function secondsToString(seconds: number): string {
 }
 
 export function Transcript({
+  lectureId,
   currentTime,
   playCount = 0,
   seekTo,
@@ -36,7 +38,9 @@ export function Transcript({
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/lectures/0/transcript", { signal: controller.signal })
+    fetch(`/api/lectures/${lectureId}/transcript`, {
+      signal: controller.signal,
+    })
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to fetch transcript: ${res.status}`);
