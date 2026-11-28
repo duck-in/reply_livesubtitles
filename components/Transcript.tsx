@@ -1,7 +1,7 @@
 "use client";
 
 import { IndexedSegment } from "@/app/api/lectures/[id]/chat/route";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface TranscriptProps {
   currentTime: number;
@@ -23,6 +23,7 @@ function secondsToString(seconds: number): string {
 
 export function Transcript({ currentTime, seekTo }: TranscriptProps) {
   const [data, setData] = useState<IndexedSegment[] | undefined>(undefined);
+  const activeRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,6 +47,17 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
     return () => controller.abort();
   }, []);
 
+  const activeId =
+    data?.find(
+      (i) => currentTime >= i.startSeconds && currentTime < i.endSeconds,
+    )?.id ?? null;
+
+  useEffect(() => {
+    const el = activeRef.current;
+    if (!activeId || !el || el.offsetParent === null) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [activeId]);
+
   if (data === undefined) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -56,28 +68,32 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
 
   return (
     <div className="flex flex-col my-2 gap-3 overflow-y-auto">
-      {data.map((i) => (
-        <p
-          key={i.id}
-          onClick={() => seekTo(i.startSeconds)}
-          className={`border-l-4 text-base pl-2 cursor-pointer leading-relaxed ${
-            currentTime < i.startSeconds || currentTime >= i.endSeconds
-              ? "text-slate-600 border-black"
-              : "text-white border-red-500"
-          }`}
-        >
-          <span
-            className={`mr-2 inline-block rounded-lg px-1.5 py-0.5 font-mono text-xs align-baseline ${
-              currentTime < i.startSeconds || currentTime >= i.endSeconds
-                ? "bg-slate-800 text-slate-500"
-                : "bg-slate-500 text-white"
+      {data.map((i) => {
+        const isActive = i.id === activeId;
+        return (
+          <p
+            key={i.id}
+            ref={isActive ? activeRef : null}
+            onClick={() => seekTo(i.startSeconds)}
+            className={`border-l-4 text-base pl-2 cursor-pointer leading-relaxed ${
+              isActive
+                ? "text-white border-red-500"
+                : "text-slate-600 border-black"
             }`}
           >
-            {secondsToString(i.startSeconds)}
-          </span>
-          {i.text}
-        </p>
-      ))}
+            <span
+              className={`mr-2 inline-block rounded-lg px-1.5 py-0.5 font-mono text-xs align-baseline ${
+                isActive
+                  ? "bg-slate-500 text-white"
+                  : "bg-slate-800 text-slate-500"
+              }`}
+            >
+              {secondsToString(i.startSeconds)}
+            </span>
+            {i.text}
+          </p>
+        );
+      })}
     </div>
   );
 }
