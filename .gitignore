@@ -40,5 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 lecture_slides.pdf
-lecture_transcript.vtt
+lecture_transcript*.vtt
 lecture.mp4
