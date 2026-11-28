@@ -61,7 +61,7 @@ const ANSWER_SCHEMA = {
   required: ["status", "answer", "jumpPoints"],
 };
 
-type IndexedSegment = TranscriptSegment & { id: string };
+export type IndexedSegment = TranscriptSegment & { id: string };
 
 type ContentPart =
   | { type: "text"; text: string }
@@ -180,7 +180,9 @@ function parseVTTTimestamp(timestamp: string): number {
   return hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
 }
 
-async function loadTranscript(directory: string): Promise<IndexedSegment[]> {
+export async function loadTranscript(
+  directory: string,
+): Promise<IndexedSegment[]> {
   const file = await readLectureFile(
     join(directory, "mockTranscript.vtt"),
     MAX_TRANSCRIPT_BYTES,
@@ -211,7 +213,7 @@ async function loadTranscript(directory: string): Promise<IndexedSegment[]> {
   let previousStart = 0;
 
   return blocks.map((block, index) => {
-    const [cueNumber, timing, ...textLines] = block.split("\n");
+    const [timing, ...textLines] = block.split("\n");
 
     const match = timing
       ?.trim()
@@ -221,7 +223,7 @@ async function loadTranscript(directory: string): Promise<IndexedSegment[]> {
 
     const text = textLines.join("\n").trim();
 
-    if (!/^\d+$/.test(cueNumber.trim()) || !match || !isText(text, 8_000)) {
+    if (!match || !isText(text, 8_000)) {
       throw new ChatError(
         422,
         `Invalid subtitle block at position ${index + 1}.`,

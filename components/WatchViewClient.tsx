@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { type Tab, TAB_CONTENT } from "./tabs";
 import { LectureChat } from "./LectureChat";
+import { Transcript } from "./Transcript";
 
 interface WatchViewClientProps {
   stream: MockStream;
@@ -44,6 +45,7 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
 export function WatchViewClient({ stream }: WatchViewClientProps) {
   const [selectedTab, setSelectedTab] = useState<Tab>("bookmarks");
   const [panelOpen, setPanelOpen] = useState<boolean>(false);
+  const [currentTime, setCurrentTime] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   function seekTo(seconds: number): boolean {
@@ -63,6 +65,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
         seconds <= video.seekable.end(index)
       ) {
         video.currentTime = seconds;
+        setCurrentTime(seconds);
         return true;
       }
     }
@@ -73,7 +76,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
     <TumLiveShell leftBar={false}>
       <div className="ml-15 mr-5 flex flex-col gap-6 p-4 sm:p-6 xl:flex-row">
         <div className="min-w-0 max-w-300 flex-1 space-y-5">
-          <VideoPlayer videoRef={videoRef} />
+          <VideoPlayer videoRef={videoRef} onTimeUpdate={setCurrentTime} />
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
@@ -184,23 +187,27 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               setSelectedTab={setSelectedTab}
             />
             <TabHeader
-              tab={"ai"}
+              tab={"ai teacher"}
               selectedTab={selectedTab}
               setSelectedTab={setSelectedTab}
             />
           </div>
-          {selectedTab !== "ai" && TAB_CONTENT[selectedTab]}
-          <div
-            className={
-              selectedTab === "ai" ? "flex min-h-0 flex-1 flex-col" : "hidden"
-            }
-          >
-            <LectureChat
-              key={stream.id}
-              lectureId={stream.id}
-              onSeek={seekTo}
-            />
-          </div>
+          {selectedTab !== "ai teacher" &&
+            selectedTab !== "transcript" &&
+            TAB_CONTENT[selectedTab]}
+          {selectedTab === "ai teacher" ? (
+            <div className={"flex min-h-0 flex-1 flex-col"}>
+              <LectureChat
+                key={stream.id}
+                lectureId={stream.id}
+                onSeek={seekTo}
+              />
+            </div>
+          ) : selectedTab === "transcript" ? (
+            <div className={"flex min-h-0 flex-1 flex-col"}>
+              <Transcript currentTime={currentTime} seekTo={seekTo} />
+            </div>
+          ) : null}
         </aside>
       </div>
     </TumLiveShell>
