@@ -44,7 +44,6 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
 
 export function WatchViewClient({ stream }: WatchViewClientProps) {
   const [selectedTab, setSelectedTab] = useState<Tab>("sections");
-  const [panelOpen, setPanelOpen] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -92,17 +91,6 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
                 </p>
               </div>
             </div>
-
-            {!panelOpen && (
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  onClick={() => setPanelOpen(true)}
-                  className="cursor-pointer rounded-md border border-[#223250] bg-[#111a2c] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#43b0f1] hover:text-white"
-                >
-                  Panels
-                </button>
-              </div>
-            )}
           </div>
 
           <div>
@@ -157,14 +145,8 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
         </div>
 
         <aside
-          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#223250] bg-[#111a2c] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
+          className={`flex h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#223250] bg-[#111a2c] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
         >
-          {/* Sidebar Tabs */}
-
-          <div className="flex justify-end border-b border-[#223250] bg-[#0e1525] py-1.5 pr-1 text-xs font-semibold text-slate-300">
-            <X onClick={() => setPanelOpen(false)} className="cursor-pointer hover:text-white" />
-          </div>
-
           <div className="grid grid-cols-4 border-b border-[#223250] bg-[#0e1525] text-xs font-semibold">
             <TabHeader
               tab={"sections"}
