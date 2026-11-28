@@ -179,16 +179,21 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           {selectedTab !== "ai teacher" &&
             selectedTab !== "transcript" &&
             TAB_CONTENT[selectedTab]}
-          {selectedTab === "ai teacher" ? (
-            <div className={"flex min-h-0 flex-1 flex-col"}>
-              <LectureChat
-                key={stream.id}
-                lectureId={stream.id}
-                onSeek={seekTo}
-              />
-            </div>
-          ) : selectedTab === "transcript" ? (
-            <div className={"flex min-h-0 flex-1 flex-col"}>
+          <div
+            className={
+              selectedTab === "ai teacher"
+                ? "flex min-h-0 flex-1 flex-col"
+                : "hidden"
+            }
+          >
+            <LectureChat
+              key={stream.id}
+              lectureId={stream.id}
+              onSeek={seekTo}
+            />
+          </div>
+          {selectedTab === "transcript" && (
+            <div className="flex min-h-0 flex-1 flex-col">
               <Transcript
                 lectureId={stream.id}
                 language={subtitleLanguage}
@@ -197,7 +202,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
                 seekTo={seekTo}
               />
             </div>
-          ) : null}
+          )}
         </aside>
       </div>
     </TumLiveShell>
