@@ -3,7 +3,7 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 import type { MockStream } from "@/data/mockStreams";
 import { TumLiveShell } from "@/components/TumLiveShell";
-import { PlayerPlaceholder } from "@/components/PlayerPlaceholder";
+import { VideoPlayer } from "@/components/PlayerPlaceholder";
 import {
   Download,
   LucideSwitchCamera,
@@ -48,12 +48,20 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
 
   function seekTo(seconds: number): boolean {
     const video = videoRef.current;
-    if (!video || !Number.isFinite(seconds) || seconds < 0 || video.readyState === 0) {
+    if (
+      !video ||
+      !Number.isFinite(seconds) ||
+      seconds < 0 ||
+      video.readyState === 0
+    ) {
       return false;
     }
     // Check the actual seekable range, including the DVR window of live streams.
     for (let index = 0; index < video.seekable.length; index += 1) {
-      if (seconds >= video.seekable.start(index) && seconds <= video.seekable.end(index)) {
+      if (
+        seconds >= video.seekable.start(index) &&
+        seconds <= video.seekable.end(index)
+      ) {
         video.currentTime = seconds;
         return true;
       }
@@ -65,17 +73,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
     <TumLiveShell leftBar={false}>
       <div className="ml-15 mr-5 flex flex-col gap-6 p-4 sm:p-6 xl:flex-row">
         <div className="min-w-0 max-w-300 flex-1 space-y-5">
-          {stream.videoUrl ? (
-            <video
-              ref={videoRef}
-              src={stream.videoUrl}
-              controls
-              preload="metadata"
-              className="aspect-video w-full rounded-lg bg-black"
-            />
-          ) : (
-            <PlayerPlaceholder stream={stream} />
-          )}
+          <VideoPlayer videoRef={videoRef} />
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
@@ -155,14 +153,13 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           </div>
         </div>
 
-        <aside className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#26313d] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}>
+        <aside
+          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#26313d] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
+        >
           {/* Sidebar Tabs */}
 
           <div className="flex justify-end border-b py-1.5 pr-1 border-[#26313d] bg-[#11171d] text-xs font-semibold">
-            <X
-              onClick={() => setPanelOpen(false)}
-              className="cursor-pointer"
-            />
+            <X onClick={() => setPanelOpen(false)} className="cursor-pointer" />
           </div>
 
           <div className="grid grid-cols-5 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
@@ -193,8 +190,17 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
             />
           </div>
           {selectedTab !== "ai" && TAB_CONTENT[selectedTab]}
-          <div className={selectedTab === "ai" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-            <LectureChat key={stream.id} lectureId={stream.id} canSeek={Boolean(stream.videoUrl)} onSeek={seekTo} />
+          <div
+            className={
+              selectedTab === "ai" ? "flex min-h-0 flex-1 flex-col" : "hidden"
+            }
+          >
+            <LectureChat
+              key={stream.id}
+              lectureId={stream.id}
+              canSeek={Boolean(stream.videoUrl)}
+              onSeek={seekTo}
+            />
           </div>
         </aside>
       </div>
