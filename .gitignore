@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+lecture_slides.pdf
+lecture_transcript.vtt
+lecture.mp4

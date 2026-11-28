@@ -16,12 +16,9 @@ export function VideoPlayer({ videoRef, onTimeUpdate }: VideoPlayerProps) {
         onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget.currentTime)}
         className="relative aspect-video w-full"
       >
-        <source
-          src="https://cdn.truefilesize.com/mp4/sample-100mb.mp4"
-          type="video/mp4"
-        />
+        <source src="/lecture.mp4" type="video/mp4" />
         <track
-          src={"/mockTranscript.vtt"}
+          src={"/lecture_transcript.vtt"}
           kind="subtitles"
           srcLang="en"
           label="English"
