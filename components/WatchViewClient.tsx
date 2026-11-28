@@ -3,7 +3,7 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 import type { MockStream } from "@/data/mockStreams";
 import { TumLiveShell } from "@/components/TumLiveShell";
-import { VideoPlayer } from "@/components/PlayerPlaceholder";
+import { VideoPlayer } from "@/components/VideoPlayer";
 import {
   Download,
   LucideSwitchCamera,
