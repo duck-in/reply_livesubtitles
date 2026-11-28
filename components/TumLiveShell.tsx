@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MOCK_STREAMS } from "@/data/mockStreams";
+import Image from "next/image";
 
 interface TumLiveShellProps {
   children: React.ReactNode;
@@ -29,17 +30,7 @@ export function TumLiveShell({
         <div className="flex items-center gap-4">
           {/* TUM-Live Logo: Blue TUM mark + small red LIVE tag */}
           <Link href="/" className="relative flex items-center group">
-            <svg
-              className="h-6 w-12 text-[#3070b3] transition group-hover:text-[#4489d3]"
-              viewBox="0 0 74 38"
-              fill="currentColor"
-              aria-label="TUM-Live"
-            >
-              <path d="M0 0h28v7H18v31h-7V7H0V0zm32 0h7v31h11V0h7v31h10V0h7v38H32V0z" />
-            </svg>
-            <span className=" -ml-3.5 mt-4 rounded-[3px] bg-red-600 px-1 py-[1px] text-[9px] font-extrabold leading-none tracking-wider text-white">
-              LIVE
-            </span>
+            <Image width={64} height={24} src="/logo.svg" alt="TUM Live Logo" />
           </Link>
 
           {/* Search Icon + Expandable Input (just like TUM-Live top-left) */}
