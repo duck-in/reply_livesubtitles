@@ -97,7 +97,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => setPanelOpen(true)}
-                  className="rounded-md border border-[#26313d] bg-[#0f1419] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#3070b3] hover:text-white"
+                  className="cursor-pointer rounded-md border border-[#26313d] bg-[#0f1419] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#3070b3] hover:text-white"
                 >
                   Panels
                 </button>
