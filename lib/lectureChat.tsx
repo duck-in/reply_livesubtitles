@@ -21,5 +21,4 @@ export interface LectureAnswer {
 }
 
 export const MAX_QUESTION_LENGTH = 2_000;
-export const MAX_ANSWER_LENGTH = 8_000;
 export const MAX_HISTORY_MESSAGES = 8;

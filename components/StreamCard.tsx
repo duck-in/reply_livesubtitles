@@ -30,8 +30,6 @@ export function StreamCard({ stream }: StreamCardProps) {
 
           <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
             <span>{stream.lectureHall.split(" (")[0]}</span>
-            <span>·</span>
-            <span>{stream.language}</span>
           </div>
         </div>
 
@@ -40,17 +38,10 @@ export function StreamCard({ stream }: StreamCardProps) {
           CAM
         </div>
 
-        {/* Bottom-Right Badge: LIVE banner for livestreams, duration pill for VODs */}
-        {stream.isLive ? (
-          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-            LIVE
-          </span>
-        ) : (
-          <span className="absolute bottom-2 right-2 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[11px] font-medium text-white">
-            {stream.duration}
-          </span>
-        )}
+        {/* Bottom-Right Duration Pill */}
+        <span className="absolute bottom-2 right-2 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[11px] font-medium text-white">
+          {stream.duration}
+        </span>
       </div>
 
       {/* Clean Text Metadata Below Thumbnail */}
