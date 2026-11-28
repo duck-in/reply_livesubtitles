@@ -8,6 +8,7 @@ import {
   type JumpPoint,
   type LectureAnswer,
 } from "@/lib/lectureChat";
+import { Send } from "lucide-react";
 
 interface LectureChatProps {
   lectureId: string;
@@ -35,6 +36,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
   const [error, setError] = useState<string | null>(null);
   const [seekError, setSeekError] = useState<string | null>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const conversation = conversationRef.current;
@@ -42,6 +44,15 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
       conversation.scrollTop = conversation.scrollHeight;
     }
   }, [messages, pending]);
+
+  const wasPendingRef = useRef(false);
+
+  useEffect(() => {
+    if (wasPendingRef.current && pending == null) {
+      textareaRef.current?.focus();
+    }
+    wasPendingRef.current = pending != null;
+  }, [pending]);
 
   async function sendQuestion(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,14 +146,12 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                 key={point.segmentId}
                 type="button"
                 onClick={() => jumpTo(point.startSeconds)}
-                className="flex w-full items-start gap-2 rounded-md border border-[#1264bd] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
+                className="cursor-pointer flex w-full items-start gap-2 rounded-md border border-[#1264bd] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span className="shrink-0 font-mono text-[#60a5fa]">
+                <span className="shrink-0 font-mono text-[#1667c9]">
                   {formatTimestamp(point.startSeconds)}
                 </span>
-                <span className="break-words text-slate-200">
-                  {point.label}
-                </span>
+                <span className="break-words text-black">{point.label}</span>
               </button>
             ))}
           </div>
@@ -183,33 +192,30 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             {error}
           </p>
         )}
-        <textarea
-          aria-label="Question about the lecture"
-          placeholder="Ask about this lecture..."
-          rows={3}
-          maxLength={MAX_QUESTION_LENGTH}
-          value={question}
-          disabled={pending != null}
-          onChange={(event) => setQuestion(event.target.value)}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          className="w-full resize-none rounded-md border border-[#26313d] bg-[#11171d] p-2 text-white outline-none focus:border-[#60a5fa]"
-        />
-        <button
-          type="submit"
-          disabled={pending != null || !question.trim()}
-          className="w-full rounded-md bg-[#3070b3] px-3 py-2 font-medium text-white hover:bg-[#3982cb] disabled:opacity-50"
-        >
-          {pending ? "Thinking..." : "Ask"}
-        </button>
+        <div className="flex items-center gap-2">
+          <textarea
+            ref={textareaRef}
+            aria-label="Question about the lecture"
+            placeholder="Ask about this lecture..."
+            rows={3}
+            maxLength={MAX_QUESTION_LENGTH}
+            value={question}
+            disabled={pending != null}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            className="relative w-full resize-none rounded-md border border-[#26313d] bg-[#11171d] p-2 text-white outline-none focus:border-[#60a5fa]"
+          />
+        </div>
+        <button type="submit" className="hidden"></button>
       </form>
     </div>
   );
