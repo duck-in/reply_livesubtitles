@@ -21,7 +21,7 @@ export function VideoPlayer({ videoRef, onTimeUpdate }: VideoPlayerProps) {
           src={"/lecture_transcript.vtt"}
           kind="subtitles"
           srcLang="en"
-          label="English"
+          label="German"
           default
         />
       </video>

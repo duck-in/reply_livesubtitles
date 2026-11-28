@@ -25,15 +25,12 @@ export function TumLiveShell({
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#0b111e] text-[#e8eef1]">
-      {/* Top Header matching live.rbg.tum.de */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#1b2944]/60 bg-[#0b111e] px-4 sm:px-6">
         <div className="flex items-center gap-4">
-          {/* TUM-Live Logo */}
           <Link href="/" className="relative flex items-center group">
             <Image width={64} height={24} src="/logo.svg" alt="TUM Live Logo" />
           </Link>
 
-          {/* Search Icon + Expandable Input (just like TUM-Live top-left) */}
           <div className="flex items-center gap-2">
             <button
               type="button"
