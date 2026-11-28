@@ -8,7 +8,7 @@ import {
   type JumpPoint,
   type LectureAnswer,
 } from "@/lib/lectureChat";
-import { Send } from "lucide-react";
+import Image from "next/image";
 
 interface LectureChatProps {
   lectureId: string;
@@ -149,7 +149,9 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                 <span className="shrink-0 font-mono font-semibold text-[#43b0f1]">
                   {formatTimestamp(point.startSeconds)}
                 </span>
-                <span className="break-words text-slate-200">{point.label}</span>
+                <span className="break-words text-slate-200">
+                  {point.label}
+                </span>
               </button>
             ))}
           </div>
@@ -160,7 +162,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
               {pending}
             </p>
             <p role="status" className="text-[#43b0f1]">
-              Reading the lecture
+              Waiting for a Reply
               <span aria-hidden="true">
                 {[0, 200, 400].map((delay) => (
                   <span
@@ -172,6 +174,13 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                   </span>
                 ))}
               </span>
+              <Image
+                className="inline mx-1"
+                src="/reply_logo.png"
+                height={18}
+                width={18}
+                alt="Reply Logo"
+              />
             </p>
           </div>
         )}
