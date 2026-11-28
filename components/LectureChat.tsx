@@ -185,10 +185,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
           </div>
         )}
       </div>
-      <form
-        onSubmit={sendQuestion}
-        className="space-y-2 border-t border-[#223250] p-3"
-      >
+      <form onSubmit={sendQuestion} className="border-t border-[#223250] p-2">
         {seekError && (
           <p role="alert" className="text-xs text-red-400">
             {seekError}
@@ -199,7 +196,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             {error}
           </p>
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           <textarea
             ref={textareaRef}
             aria-label="Question about the lecture"

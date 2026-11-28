@@ -107,25 +107,28 @@ export function Transcript({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-1.5 border-b border-[#223250] px-2.5 py-2">
-        <input
-          type="text"
-          aria-label="Search transcript"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search transcript..."
-          className="min-w-0 flex-1 rounded-md border border-[#223250] bg-[#0b111e] px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#43b0f1]"
-        />
-        <button
-          type="button"
-          onClick={() => setSearchQuery("")}
-          disabled={!searchQuery}
-          title="Clear search"
-          aria-label="Clear transcript search"
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#223250] bg-[#0b111e] p-1 text-slate-300 transition hover:border-[#43b0f1] hover:text-white disabled:cursor-default disabled:opacity-40 disabled:hover:border-[#223250] disabled:hover:text-slate-300"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
+      <div className="border-b border-[#223250] px-2.5 py-2">
+        <div className="relative min-w-0">
+          <input
+            type="text"
+            aria-label="Search transcript"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search transcript..."
+            className="w-full rounded-md border border-[#223250] bg-[#0b111e] py-1 pl-2.5 pr-7 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#43b0f1]"
+          />
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              title="Clear search"
+              aria-label="Clear transcript search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 transition hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div
