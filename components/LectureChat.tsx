@@ -31,7 +31,7 @@ function formatTimestamp(seconds: number): string {
 export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [question, setQuestion] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [seekError, setSeekError] = useState<string | null>(null);
   const conversationRef = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
     const text = question.trim();
     if (!text || pending) return;
 
-    setPending(true);
+    setPending(text);
     setQuestion("");
     setError(null);
     setSeekError(null);
@@ -73,8 +73,10 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             ? result.error
             : "Could not get an answer. Please try again.",
         );
+        setQuestion(text);
         return;
       }
+      // TODO Scroll transcript with time
       setMessages((previous) => [
         ...previous,
         { id: crypto.randomUUID(), role: "user", content: text },
@@ -89,7 +91,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
       setError("Could not connect to the lecture assistant. Please try again.");
       setQuestion(text);
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
@@ -147,10 +149,10 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             ))}
           </div>
         ))}
-        {pending && (
+        {pending != null && (
           <div className="space-y-2">
             <p className="whitespace-pre-wrap break-words rounded-lg bg-[#26313d] p-3">
-              {question.trim()}
+              {pending}
             </p>
             <p role="status" className="text-slate-400">
               Reading the lecture...
@@ -178,7 +180,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
           rows={3}
           maxLength={MAX_QUESTION_LENGTH}
           value={question}
-          disabled={pending}
+          disabled={pending != null}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={(event) => {
             if (
@@ -194,7 +196,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
         />
         <button
           type="submit"
-          disabled={pending || !question.trim()}
+          disabled={pending != null || !question.trim()}
           className="w-full rounded-md bg-[#3070b3] px-3 py-2 font-medium text-white hover:bg-[#3982cb] disabled:opacity-50"
         >
           {pending ? "Thinking..." : "Ask"}
