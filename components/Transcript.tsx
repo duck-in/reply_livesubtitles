@@ -1,11 +1,13 @@
 "use client";
 
 import { IndexedSegment } from "@/app/api/lectures/[id]/chat/route";
+import type { SubtitleLanguage } from "@/components/VideoPlayer";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface TranscriptProps {
   lectureId: string;
+  language?: SubtitleLanguage;
   currentTime: number;
   playCount?: number;
   seekTo: (seconds: number) => boolean;
@@ -26,6 +28,7 @@ function secondsToString(seconds: number): string {
 
 export function Transcript({
   lectureId,
+  language = "de",
   currentTime,
   playCount = 0,
   seekTo,
@@ -38,9 +41,12 @@ export function Transcript({
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`/api/lectures/${lectureId}/transcript`, {
-      signal: controller.signal,
-    })
+    fetch(
+      `/api/lectures/${encodeURIComponent(lectureId)}/transcript?language=${encodeURIComponent(language)}`,
+      {
+        signal: controller.signal,
+      },
+    )
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to fetch transcript: ${res.status}`);
@@ -57,7 +63,7 @@ export function Transcript({
       });
 
     return () => controller.abort();
-  }, []);
+  }, [lectureId, language]);
 
   const activeId =
     data?.find(

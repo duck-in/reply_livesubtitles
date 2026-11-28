@@ -1,18 +1,44 @@
 "use client";
 
-import { Ref } from "react";
+import { RefObject, useEffect } from "react";
+
+export type SubtitleLanguage = "de" | "en" | "it";
 
 interface VideoPlayerProps {
-  videoRef: Ref<HTMLVideoElement>;
+  videoRef: RefObject<HTMLVideoElement | null>;
   onTimeUpdate?: (seconds: number) => void;
   onPlay?: () => void;
+  onSubtitleChange?: (language: SubtitleLanguage) => void;
 }
 
 export function VideoPlayer({
   videoRef,
   onTimeUpdate,
   onPlay,
+  onSubtitleChange,
 }: VideoPlayerProps) {
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleTrackChange = () => {
+      const activeTrack = Array.from(video.textTracks).find(
+        (track) => track.mode === "showing",
+      );
+      if (
+        activeTrack?.language === "de" ||
+        activeTrack?.language === "en" ||
+        activeTrack?.language === "it"
+      ) {
+        onSubtitleChange?.(activeTrack.language);
+      }
+    };
+
+    const tracks = video.textTracks;
+    tracks.addEventListener("change", handleTrackChange);
+    return () => tracks.removeEventListener("change", handleTrackChange);
+  }, [videoRef, onSubtitleChange]);
+
   return (
     <div className="rounded-lg border border-[#223250] bg-black shadow-xl overflow-hidden">
       <video

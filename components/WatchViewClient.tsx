@@ -3,7 +3,7 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 import type { MockStream } from "@/data/mockStreams";
 import { TumLiveShell } from "@/components/TumLiveShell";
-import { VideoPlayer } from "@/components/VideoPlayer";
+import { type SubtitleLanguage, VideoPlayer } from "@/components/VideoPlayer";
 import {
   Download,
   LucideSwitchCamera,
@@ -46,6 +46,8 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
   const [selectedTab, setSelectedTab] = useState<Tab>("sections");
   const [currentTime, setCurrentTime] = useState(0);
   const [playCount, setPlayCount] = useState(0);
+  const [subtitleLanguage, setSubtitleLanguage] =
+    useState<SubtitleLanguage>("de");
   const videoRef = useRef<HTMLVideoElement>(null);
 
   function seekTo(seconds: number): boolean {
@@ -73,14 +75,17 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
 
   return (
     <TumLiveShell leftBar={false}>
-      <div className="ml-15 mr-5 flex flex-col gap-6 p-4 sm:p-6 xl:flex-row">
-        <div className="min-w-0 max-w-300 flex-1 space-y-5">
+      <div className="ml-5 mr-5 grid grid-cols-1 gap-6 p-4 sm:p-6 xl:grid-cols-[minmax(0,75rem)_24rem]">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           <VideoPlayer
             videoRef={videoRef}
             onTimeUpdate={setCurrentTime}
             onPlay={() => setPlayCount((n) => n + 1)}
+            onSubtitleChange={setSubtitleLanguage}
           />
+        </div>
 
+        <div className="min-w-0 space-y-5 xl:col-start-1 xl:row-start-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
               <div>
@@ -148,9 +153,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           </div>
         </div>
 
-        <aside
-          className={`flex h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#223250] bg-[#111a2c] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
-        >
+        <aside className="flex h-150 w-full flex-col overflow-hidden rounded-lg border border-[#223250] bg-[#111a2c] xl:col-start-2 xl:row-start-1 xl:h-0 xl:min-h-full">
           <div className="grid grid-cols-4 border-b border-[#223250] bg-[#0e1525] text-xs font-semibold">
             <TabHeader
               tab={"sections"}
@@ -188,6 +191,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
             <div className={"flex min-h-0 flex-1 flex-col"}>
               <Transcript
                 lectureId={stream.id}
+                language={subtitleLanguage}
                 currentTime={currentTime}
                 playCount={playCount}
                 seekTo={seekTo}

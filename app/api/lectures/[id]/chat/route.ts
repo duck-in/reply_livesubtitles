@@ -89,8 +89,12 @@ function parseVTTTimestamp(timestamp: string): number {
 
 export async function loadTranscript(
   directory: string,
+  language?: "en" | "it",
 ): Promise<IndexedSegment[]> {
-  const raw = await readFile(join(directory, "lecture_transcript.vtt"), "utf8");
+  const raw = await readFile(
+    join(directory, `lecture_transcript${!language ? "" : "_" + language}.vtt`),
+    "utf8",
+  );
   const blocks = raw
     .replace(/^\uFEFF/, "")
     .replace(/^WEBVTT\s*/, "")
@@ -175,7 +179,9 @@ export async function POST(
 
     const directory = join(process.cwd(), "public");
     const transcript = await loadTranscript(directory);
-    const slides = await readOptionalFile(join(directory, "lecture_slides.pdf"));
+    const slides = await readOptionalFile(
+      join(directory, "lecture_slides.pdf"),
+    );
 
     const content: ContentPart[] = [
       {
