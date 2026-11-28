@@ -198,7 +198,6 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
             <LectureChat
               key={stream.id}
               lectureId={stream.id}
-              canSeek={Boolean(stream.videoUrl)}
               onSeek={seekTo}
             />
           </div>

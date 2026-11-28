@@ -68,7 +68,10 @@ type ContentPart =
   | { type: "file"; file: { filename: string; file_data: string } };
 
 class ChatError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -78,11 +81,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isText(value: unknown, maximum: number): value is string {
-  return typeof value === "string" && value.trim().length > 0 && value.length <= maximum;
+  return (
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    value.length <= maximum
+  );
 }
 
 async function readRequest(request: Request) {
-  if (!request.headers.get("content-type")?.match(/^application\/json(?:\s*;|$)/i)) {
+  if (
+    !request.headers.get("content-type")?.match(/^application\/json(?:\s*;|$)/i)
+  ) {
     throw new ChatError(415, "Expected a JSON request.");
   }
   if (!request.body) {
@@ -115,25 +124,38 @@ async function readRequest(request: Request) {
     throw new ChatError(400, "Invalid JSON request.");
   }
 
-  if (!isRecord(body) || !isText(body.question, MAX_QUESTION_LENGTH) ||
-      !Array.isArray(body.history) || body.history.length > MAX_HISTORY_MESSAGES ||
-      body.history.length % 2 !== 0) {
+  if (
+    !isRecord(body) ||
+    !isText(body.question, MAX_QUESTION_LENGTH) ||
+    !Array.isArray(body.history) ||
+    body.history.length > MAX_HISTORY_MESSAGES ||
+    body.history.length % 2 !== 0
+  ) {
     throw new ChatError(400, "Invalid question or conversation history.");
   }
 
-  const history: ChatMessage[] = body.history.map((message: unknown, index: number) => {
-    const role = index % 2 === 0 ? "user" : "assistant";
-    const maximum = role === "user" ? MAX_QUESTION_LENGTH : MAX_ANSWER_LENGTH;
-    if (!isRecord(message) || message.role !== role || !isText(message.content, maximum)) {
-      throw new ChatError(400, "Invalid conversation history.");
-    }
-    return { role, content: message.content };
-  });
+  const history: ChatMessage[] = body.history.map(
+    (message: unknown, index: number) => {
+      const role = index % 2 === 0 ? "user" : "assistant";
+      const maximum = role === "user" ? MAX_QUESTION_LENGTH : MAX_ANSWER_LENGTH;
+      if (
+        !isRecord(message) ||
+        message.role !== role ||
+        !isText(message.content, maximum)
+      ) {
+        throw new ChatError(400, "Invalid conversation history.");
+      }
+      return { role, content: message.content };
+    },
+  );
 
   return { question: body.question.trim(), history };
 }
 
-async function readLectureFile(path: string, maximumBytes: number): Promise<Buffer | null> {
+async function readLectureFile(
+  path: string,
+  maximumBytes: number,
+): Promise<Buffer | null> {
   try {
     const info = await stat(path);
     if (!info.isFile() || info.size > maximumBytes) {
@@ -150,36 +172,30 @@ async function readLectureFile(path: string, maximumBytes: number): Promise<Buff
   }
 }
 
-function parseSrtTimestamp(timestamp: string): number {
+function parseVTTTimestamp(timestamp: string): number {
   const [hours, minutes, seconds, milliseconds] = timestamp
-    .split(/[:,]/)
+    .split(/[:\.]/)
     .map(Number);
 
-  return (
-    hours * 3600 +
-    minutes * 60 +
-    seconds +
-    milliseconds / 1000
-  );
+  return hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
 }
 
-async function loadTranscript(
-  directory: string
-): Promise<IndexedSegment[]> {
+async function loadTranscript(directory: string): Promise<IndexedSegment[]> {
   const file = await readLectureFile(
-    join(directory, "mockTranscript.srt"),
-    MAX_TRANSCRIPT_BYTES
+    join(directory, "mockTranscript.vtt"),
+    MAX_TRANSCRIPT_BYTES,
   );
 
   if (!file) {
     throw new ChatError(
       404,
-      "The transcript is not available for this lecture yet."
+      "The transcript is not available for this lecture yet.",
     );
   }
 
   const transcript = file
     .toString("utf8")
+    .replace("WEBVTT", "")
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
     .trim();
@@ -187,7 +203,7 @@ async function loadTranscript(
   if (!transcript) {
     throw new ChatError(
       422,
-      "The lecture transcript contains no segments yet."
+      "The lecture transcript contains no segments yet.",
     );
   }
 
@@ -197,25 +213,23 @@ async function loadTranscript(
   return blocks.map((block, index) => {
     const [cueNumber, timing, ...textLines] = block.split("\n");
 
-    const match = timing?.trim().match(
-      /^(\d{2,}:[0-5]\d:[0-5]\d,\d{3})\s+-->\s+(\d{2,}:[0-5]\d:[0-5]\d,\d{3})$/
-    );
+    const match = timing
+      ?.trim()
+      .match(
+        /^(\d{2,}:[0-5]\d:[0-5]\d\.\d{3})\s+-->\s+(\d{2,}:[0-5]\d:[0-5]\d\.\d{3})$/,
+      );
 
     const text = textLines.join("\n").trim();
 
-    if (
-      !/^\d+$/.test(cueNumber.trim()) ||
-      !match ||
-      !isText(text, 8_000)
-    ) {
+    if (!/^\d+$/.test(cueNumber.trim()) || !match || !isText(text, 8_000)) {
       throw new ChatError(
         422,
-        `Invalid subtitle block at position ${index + 1}.`
+        `Invalid subtitle block at position ${index + 1}.`,
       );
     }
 
-    const startSeconds = parseSrtTimestamp(match[1]);
-    const endSeconds = parseSrtTimestamp(match[2]);
+    const startSeconds = parseVTTTimestamp(match[1]);
+    const endSeconds = parseVTTTimestamp(match[2]);
 
     if (
       !Number.isFinite(startSeconds) ||
@@ -223,10 +237,7 @@ async function loadTranscript(
       startSeconds < previousStart ||
       endSeconds <= startSeconds
     ) {
-      throw new ChatError(
-        422,
-        `Invalid timestamps at position ${index + 1}.`
-      );
+      throw new ChatError(422, `Invalid timestamps at position ${index + 1}.`);
     }
 
     previousStart = startSeconds;
@@ -240,60 +251,107 @@ async function loadTranscript(
   });
 }
 
-function parseAnswer(payload: unknown, transcript: IndexedSegment[]): LectureAnswer {
-  const choice = isRecord(payload) && Array.isArray(payload.choices) ? payload.choices[0] : null;
+function parseAnswer(
+  payload: unknown,
+  transcript: IndexedSegment[],
+): LectureAnswer {
+  const choice =
+    isRecord(payload) && Array.isArray(payload.choices)
+      ? payload.choices[0]
+      : null;
   const message = isRecord(choice) ? choice.message : null;
-  if (!isRecord(choice) || choice.finish_reason !== "stop" ||
-      !isRecord(message) || typeof message.content !== "string") {
-    throw new ChatError(502, "The assistant returned an incomplete response. Please try again.");
+  if (
+    !isRecord(choice) ||
+    choice.finish_reason !== "stop" ||
+    !isRecord(message) ||
+    typeof message.content !== "string"
+  ) {
+    throw new ChatError(
+      502,
+      "The assistant returned an incomplete response. Please try again.",
+    );
   }
 
   let result: unknown;
   try {
     result = JSON.parse(message.content);
   } catch {
-    throw new ChatError(502, "The assistant returned an invalid response. Please try again.");
+    throw new ChatError(
+      502,
+      "The assistant returned an invalid response. Please try again.",
+    );
   }
 
-  if (!isRecord(result) || !isText(result.answer, MAX_ANSWER_LENGTH) ||
-      !Array.isArray(result.jumpPoints)) {
+  if (
+    !isRecord(result) ||
+    !isText(result.answer, MAX_ANSWER_LENGTH) ||
+    !Array.isArray(result.jumpPoints)
+  ) {
     throw new ChatError(502, "The assistant returned an invalid response.");
   }
 
   if (result.status === "not_covered" && result.jumpPoints.length === 0) {
-    return { answer: "I could not find enough information in this lecture's transcript to answer that question.", jumpPoints: [] };
+    return {
+      answer:
+        "I could not find enough information in this lecture's transcript to answer that question.",
+      jumpPoints: [],
+    };
   }
 
-  if (result.status !== "answered" || result.jumpPoints.length === 0 ||
-      result.jumpPoints.length > MAX_JUMP_POINTS) {
-    throw new ChatError(502, "The assistant could not provide valid lecture references.");
+  if (
+    result.status !== "answered" ||
+    result.jumpPoints.length === 0 ||
+    result.jumpPoints.length > MAX_JUMP_POINTS
+  ) {
+    throw new ChatError(
+      502,
+      "The assistant could not provide valid lecture references.",
+    );
   }
 
   const segments = new Map(transcript.map((segment) => [segment.id, segment]));
   const usedIds = new Set<string>();
   const jumpPoints = result.jumpPoints.map((point: unknown) => {
-    if (!isRecord(point) || typeof point.segmentId !== "string" ||
-        !isText(point.label, 150)) {
+    if (
+      !isRecord(point) ||
+      typeof point.segmentId !== "string" ||
+      !isText(point.label, 150)
+    ) {
       throw new ChatError(502, "The assistant returned an invalid jump point.");
     }
     const segment = segments.get(point.segmentId);
     if (!segment || usedIds.has(segment.id)) {
-      throw new ChatError(502, "The assistant returned an invalid lecture reference.");
+      throw new ChatError(
+        502,
+        "The assistant returned an invalid lecture reference.",
+      );
     }
     usedIds.add(segment.id);
-    return { segmentId: segment.id, startSeconds: segment.startSeconds, label: point.label.trim() };
+    return {
+      segmentId: segment.id,
+      startSeconds: segment.startSeconds,
+      label: point.label.trim(),
+    };
   });
 
   return { answer: result.answer.trim(), jumpPoints };
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     // This repository has no authentication or per-user rate limiter yet.
     // Fail closed outside local development until those checks are integrated.
-    if (process.env.NODE_ENV !== "development" ||
-        !LOCAL_ORIGINS.has(request.headers.get("origin") ?? "")) {
-      throw new ChatError(403, "Lecture chat is restricted to local development.");
+    if (
+      process.env.NODE_ENV !== "development" ||
+      !LOCAL_ORIGINS.has(request.headers.get("origin") ?? "")
+    ) {
+      throw new ChatError(
+        403,
+        "Lecture chat is restricted to local development.",
+      );
     }
 
     const { id } = await params;
@@ -308,11 +366,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     // Only the ID resolved from our server-owned lecture catalog is used here.
-    const directory = join(process.cwd(), "data");
+    const directory = join(process.cwd(), "public");
     const transcript = await loadTranscript(directory);
     const slides = await readLectureFile(
       join(directory, "mockPDF.pdf"),
-      MAX_PDF_BYTES
+      MAX_PDF_BYTES,
     );
 
     const content: ContentPart[] = [
@@ -329,10 +387,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     if (slides) {
       if (slides.subarray(0, 5).toString("ascii") !== "%PDF-") {
-        throw new ChatError(
-          422,
-          "The lecture slides are not a valid PDF."
-        );
+        throw new ChatError(422, "The lecture slides are not a valid PDF.");
       }
 
       content.push({
@@ -346,14 +401,26 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     const response = await fetch(OPENROUTER_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]),
       cache: "no-store",
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "anthropic/claude-opus-5.5",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content }],
-        provider: { require_parameters: true, data_collection: "deny", zdr: true },
-        ...(slides ? { plugins: [{ id: "file-parser", pdf: { engine: "native" } }] } : {}),
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content },
+        ],
+        provider: {
+          require_parameters: true,
+          data_collection: "deny",
+          zdr: true,
+        },
+        ...(slides
+          ? { plugins: [{ id: "file-parser", pdf: { engine: "native" } }] }
+          : {}),
         reasoning: {
           effort: "medium",
         },
@@ -361,7 +428,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         stream: false,
         response_format: {
           type: "json_schema",
-          json_schema: { name: "lecture_answer", strict: true, schema: ANSWER_SCHEMA },
+          json_schema: {
+            name: "lecture_answer",
+            strict: true,
+            schema: ANSWER_SCHEMA,
+          },
         },
       }),
     });
@@ -369,18 +440,35 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!response.ok) {
       // Do not expose provider errors, lecture data or credentials to students.
       console.error("OpenRouter lecture chat failed:", response.status);
-      throw new ChatError(502, "The lecture assistant is temporarily unavailable.");
+      throw new ChatError(
+        502,
+        "The lecture assistant is temporarily unavailable.",
+      );
     }
     const payload: unknown = await response.json();
-    return Response.json(parseAnswer(payload, transcript), { headers: { "Cache-Control": "no-store" } });
+    return Response.json(parseAnswer(payload, transcript), {
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch (error) {
     if (error instanceof ChatError) {
-      return Response.json({ error: error.message }, { status: error.status, headers: { "Cache-Control": "no-store" } });
+      return Response.json(
+        { error: error.message },
+        { status: error.status, headers: { "Cache-Control": "no-store" } },
+      );
     }
-    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-      return Response.json({ error: "The assistant request timed out or was cancelled." }, { status: 504, headers: { "Cache-Control": "no-store" } });
+    if (
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      return Response.json(
+        { error: "The assistant request timed out or was cancelled." },
+        { status: 504, headers: { "Cache-Control": "no-store" } },
+      );
     }
     console.error("Lecture chat failed unexpectedly.");
-    return Response.json({ error: "The lecture assistant is temporarily unavailable." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+    return Response.json(
+      { error: "The lecture assistant is temporarily unavailable." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

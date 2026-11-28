@@ -11,7 +11,7 @@ export function VideoPlayer({ videoRef }: { videoRef: Ref<HTMLVideoElement> }) {
           type="video/mp4"
         />
         <track
-          src={"/brooklyn_99_subtitles.vtt"}
+          src={"/mockTranscript.vtt"}
           kind="subtitles"
           srcLang="en"
           label="English"

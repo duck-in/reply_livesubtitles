@@ -31,8 +31,6 @@ export interface MockStream {
   dateLabel: string;
   /** Duration string (used for VoD or elapsed time for Live) */
   duration: string;
-  /** Optional browser-playable video source, on the transcript timeline. */
-  videoUrl?: string;
   /** Accent color for the thumbnail placeholder */
   thumbnailAccent: string;
   /** Short lecture description shown below the player */
@@ -87,7 +85,8 @@ export const MOCK_STREAMS: MockStream[] = [
         author: "Elena K.",
         role: "tutor",
         timestamp: "10:35",
-        message: "Stride 2 with zero-padding of 1 so the spatial dimensions halve cleanly.",
+        message:
+          "Stride 2 with zero-padding of 1 so the spatial dimensions halve cleanly.",
       },
       {
         id: "m3",
@@ -127,7 +126,8 @@ export const MOCK_STREAMS: MockStream[] = [
         author: "Sofia R.",
         role: "student",
         timestamp: "10:41",
-        message: "Could someone translate what 'Seitenersetzungsstrategie' means in English?",
+        message:
+          "Could someone translate what 'Seitenersetzungsstrategie' means in English?",
       },
       {
         id: "m5",
@@ -167,7 +167,8 @@ export const MOCK_STREAMS: MockStream[] = [
         author: "Mia T.",
         role: "student",
         timestamp: "14:52",
-        message: "The proof at 44:10 is super important for the upcoming exercise sheet.",
+        message:
+          "The proof at 44:10 is super important for the upcoming exercise sheet.",
       },
     ],
   },
