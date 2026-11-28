@@ -31,6 +31,8 @@ export interface MockStream {
   dateLabel: string;
   /** Duration string (used for VoD or elapsed time for Live) */
   duration: string;
+  /** Optional browser-playable video source, on the transcript timeline. */
+  videoUrl?: string;
   /** Accent color for the thumbnail placeholder */
   thumbnailAccent: string;
   /** Short lecture description shown below the player */

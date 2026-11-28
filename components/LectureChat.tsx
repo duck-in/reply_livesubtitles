@@ -1,0 +1,146 @@
+"use client";
+
+import { SubmitEvent, useEffect, useRef, useState } from "react";
+import {
+  MAX_HISTORY_MESSAGES,
+  MAX_QUESTION_LENGTH,
+  type ChatMessage,
+  type JumpPoint,
+  type LectureAnswer,
+} from "@/lib/lectureChat";
+
+
+interface LectureChatProps {
+  lectureId: string;
+  canSeek: boolean;
+  onSeek: (seconds: number) => boolean;
+}
+
+interface DisplayMessage extends ChatMessage {
+  id: string;
+  jumpPoints?: JumpPoint[];
+}
+
+function formatTimestamp(seconds: number): string {
+  const totalSeconds = Math.floor(seconds);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const remainder = totalSeconds % 60;
+  const time = `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+  return hours > 0 ? `${hours}:${time}` : time;
+}
+
+export function LectureChat({ lectureId, canSeek, onSeek }: LectureChatProps) {
+  const [messages, setMessages] = useState<DisplayMessage[]>([]);
+  const [question, setQuestion] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [seekError, setSeekError] = useState<string | null>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const conversation = conversationRef.current;
+    if (conversation) {
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+  }, [messages, pending]);
+
+  async function sendQuestion(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = question.trim();
+    if (!text || pending) return;
+
+    setPending(true);
+    setError(null);
+    setSeekError(null);
+    try {
+      const history = messages.slice(-MAX_HISTORY_MESSAGES).map(({ role, content }) => ({ role, content }));
+      const response = await fetch(`/api/lectures/${encodeURIComponent(lectureId)}/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text, history }),
+      });
+      const result = await response.json() as LectureAnswer | { error: string };
+      if (!response.ok || "error" in result) {
+        setError("error" in result ? result.error : "Could not get an answer. Please try again.");
+        return;
+      }
+      setMessages((previous) => [
+        ...previous,
+        { id: crypto.randomUUID(), role: "user", content: text },
+        { id: crypto.randomUUID(), role: "assistant", content: result.answer, jumpPoints: result.jumpPoints },
+      ]);
+      setQuestion("");
+    } catch {
+      setError("Could not connect to the lecture assistant. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function jumpTo(seconds: number) {
+    setSeekError(onSeek(seconds) ? null : "This part of the recording is not currently seekable.");
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col text-sm">
+      <div ref={conversationRef} role="log" aria-label="Lecture conversation" className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        {messages.length === 0 && (
+          <p className="text-slate-400">Ask a question about this lecture. I can explain concepts and show where they are discussed in the video.</p>
+        )}
+        {messages.map((message) => (
+          <div key={message.id} className={message.role === "user" ? "ml-5 rounded-lg bg-[#26313d] p-3" : "space-y-2"}>
+            <p className="text-xs font-medium text-slate-400">{message.role === "user" ? "You" : "Lecture assistant"}</p>
+            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-100">{message.content}</p>
+            {message.jumpPoints?.map((point) => (
+              <button
+                key={point.segmentId}
+                type="button"
+                disabled={!canSeek}
+                onClick={() => jumpTo(point.startSeconds)}
+                className="flex w-full items-start gap-2 rounded-md border border-[#26313d] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span className="shrink-0 font-mono text-[#60a5fa]">{formatTimestamp(point.startSeconds)}</span>
+                <span className="break-words text-slate-200">{point.label}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        {pending && (
+          <div className="space-y-2">
+            <p className="whitespace-pre-wrap break-words rounded-lg bg-[#26313d] p-3">{question.trim()}</p>
+            <p role="status" className="text-slate-400">Reading the lecture...</p>
+          </div>
+        )}
+      </div>
+      <form onSubmit={sendQuestion} className="space-y-2 border-t border-[#26313d] p-3">
+        {!canSeek && <p className="text-xs text-slate-400">Video seeking is unavailable until a recording is connected.</p>}
+        {seekError && <p role="alert" className="text-xs text-red-300">{seekError}</p>}
+        {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+        <textarea
+          aria-label="Question about the lecture"
+          placeholder="Ask about this lecture..."
+          rows={3}
+          maxLength={MAX_QUESTION_LENGTH}
+          value={question}
+          disabled={pending}
+          onChange={(event) => setQuestion(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
+          className="w-full resize-none rounded-md border border-[#26313d] bg-[#11171d] p-2 text-white outline-none focus:border-[#60a5fa]"
+        />
+        <button type="submit" disabled={pending || !question.trim()} className="w-full rounded-md bg-[#3070b3] px-3 py-2 font-medium text-white hover:bg-[#3982cb] disabled:opacity-50">
+          {pending ? "Thinking..." : "Ask"}
+        </button>
+      </form>
+    </div>
+  );
+}

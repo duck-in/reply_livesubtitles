@@ -1,0 +1,13 @@
+1
+00:00:00,000 --> 00:00:30,000
+Today we will discuss convolutional neural networks and how they process images using learnable filters.
+
+2
+00:00:30,000 --> 00:01:00,000
+Unlike fully connected layers, convolutional layers use shared weights.
+This significantly reduces the number of trainable parameters.
+
+3
+00:01:00,000 --> 00:01:30,000
+Stride determines how many pixels the convolutional filter moves at each step.
+A larger stride reduces the spatial dimensions of the output.

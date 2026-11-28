@@ -1,7 +1,6 @@
 "use client";
 
-import React, { Dispatch, SetStateAction, useState } from "react";
-import Link from "next/link";
+import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 import type { MockStream } from "@/data/mockStreams";
 import { TumLiveShell } from "@/components/TumLiveShell";
 import { PlayerPlaceholder } from "@/components/PlayerPlaceholder";
@@ -14,7 +13,8 @@ import {
   TriangleExclamationPoint,
   X,
 } from "lucide-react";
-import { Tab, TAB_CONTENT } from "./tabs";
+import { type Tab, TAB_CONTENT } from "./tabs";
+import { LectureChat } from "./LectureChat";
 
 interface WatchViewClientProps {
   stream: MockStream;
@@ -24,11 +24,6 @@ interface TabHeaderProps {
   tab: Tab;
   selectedTab: Tab;
   setSelectedTab: Dispatch<SetStateAction<Tab>>;
-}
-
-interface TabContentProps {
-  tab: Tab;
-  selectedTab: Tab;
 }
 
 function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
@@ -49,13 +44,38 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
 export function WatchViewClient({ stream }: WatchViewClientProps) {
   const [selectedTab, setSelectedTab] = useState<Tab>("bookmarks");
   const [panelOpen, setPanelOpen] = useState<boolean>(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  function seekTo(seconds: number): boolean {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(seconds) || seconds < 0 || video.readyState === 0) {
+      return false;
+    }
+    // Check the actual seekable range, including the DVR window of live streams.
+    for (let index = 0; index < video.seekable.length; index += 1) {
+      if (seconds >= video.seekable.start(index) && seconds <= video.seekable.end(index)) {
+        video.currentTime = seconds;
+        return true;
+      }
+    }
+    return false;
+  }
 
   return (
     <TumLiveShell leftBar={false}>
       <div className="ml-15 mr-5 flex flex-col gap-6 p-4 sm:p-6 xl:flex-row">
         <div className="min-w-0 max-w-300 flex-1 space-y-5">
-          {/* Video Player Placeholder */}
-          <PlayerPlaceholder stream={stream} />
+          {stream.videoUrl ? (
+            <video
+              ref={videoRef}
+              src={stream.videoUrl}
+              controls
+              preload="metadata"
+              className="aspect-video w-full rounded-lg bg-black"
+            />
+          ) : (
+            <PlayerPlaceholder stream={stream} />
+          )}
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
@@ -135,47 +155,48 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           </div>
         </div>
 
-        {panelOpen && (
-          <aside className="flex h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#26313d] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96">
-            {/* Sidebar Tabs */}
+        <aside className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#26313d] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}>
+          {/* Sidebar Tabs */}
 
-            <div className="flex justify-end border-b py-1.5 pr-1 border-[#26313d] bg-[#11171d] text-xs font-semibold">
-              <X
-                onClick={() => setPanelOpen(false)}
-                className="cursor-pointer"
-              />
-            </div>
+          <div className="flex justify-end border-b py-1.5 pr-1 border-[#26313d] bg-[#11171d] text-xs font-semibold">
+            <X
+              onClick={() => setPanelOpen(false)}
+              className="cursor-pointer"
+            />
+          </div>
 
-            <div className="grid grid-cols-5 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
-              <TabHeader
-                tab={"bookmarks"}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-              <TabHeader
-                tab={"sections"}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-              <TabHeader
-                tab={"playlist"}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-              <TabHeader
-                tab={"transcript"}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-              <TabHeader
-                tab={"ai"}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-            </div>
-            {TAB_CONTENT[selectedTab]}
-          </aside>
-        )}
+          <div className="grid grid-cols-5 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
+            <TabHeader
+              tab={"bookmarks"}
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+            />
+            <TabHeader
+              tab={"sections"}
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+            />
+            <TabHeader
+              tab={"playlist"}
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+            />
+            <TabHeader
+              tab={"transcript"}
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+            />
+            <TabHeader
+              tab={"ai"}
+              selectedTab={selectedTab}
+              setSelectedTab={setSelectedTab}
+            />
+          </div>
+          {selectedTab !== "ai" && TAB_CONTENT[selectedTab]}
+          <div className={selectedTab === "ai" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+            <LectureChat key={stream.id} lectureId={stream.id} canSeek={Boolean(stream.videoUrl)} onSeek={seekTo} />
+          </div>
+        </aside>
       </div>
     </TumLiveShell>
   );
