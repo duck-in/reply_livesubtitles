@@ -43,7 +43,7 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
 }
 
 export function WatchViewClient({ stream }: WatchViewClientProps) {
-  const [selectedTab, setSelectedTab] = useState<Tab>("bookmarks");
+  const [selectedTab, setSelectedTab] = useState<Tab>("sections");
   const [panelOpen, setPanelOpen] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -157,7 +157,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
         </div>
 
         <aside
-          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#26313d] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
+          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#526b86] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
         >
           {/* Sidebar Tabs */}
 
@@ -165,12 +165,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
             <X onClick={() => setPanelOpen(false)} className="cursor-pointer" />
           </div>
 
-          <div className="grid grid-cols-5 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
-            <TabHeader
-              tab={"bookmarks"}
-              selectedTab={selectedTab}
-              setSelectedTab={setSelectedTab}
-            />
+          <div className="grid grid-cols-4 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
             <TabHeader
               tab={"sections"}
               selectedTab={selectedTab}

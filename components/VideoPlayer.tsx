@@ -9,7 +9,7 @@ interface VideoPlayerProps {
 
 export function VideoPlayer({ videoRef, onTimeUpdate }: VideoPlayerProps) {
   return (
-    <div className="rounded-lg border border-[#26313d] bg-black shadow-xl">
+    <div className="rounded-lg border border-[#526b86] bg-black shadow-xl overflow-hidden">
       <video
         ref={videoRef}
         controls

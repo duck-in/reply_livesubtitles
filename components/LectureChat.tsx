@@ -76,7 +76,6 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
         setQuestion(text);
         return;
       }
-      // TODO Scroll transcript with time
       setMessages((previous) => [
         ...previous,
         { id: crypto.randomUUID(), role: "user", content: text },
@@ -122,14 +121,13 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             key={message.id}
             className={
               message.role === "user"
-                ? "ml-5 rounded-lg bg-[#26313d] p-3"
-                : "space-y-2"
+                ? "ml-7 rounded-lg bg-blue-900 p-3"
+                : "rounded-lg bg-white p-3 mr-7 space-y-2"
             }
           >
-            <p className="text-xs font-medium text-slate-400">
-              {message.role === "user" ? "You" : "Lecture assistant"}
-            </p>
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-100">
+            <p
+              className={`whitespace-pre-wrap break-words leading-relaxed ${message.role === "user" ? "text-slate-100" : "text-black"}`}
+            >
               {message.content}
             </p>
             {message.jumpPoints?.map((point) => (
@@ -137,7 +135,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                 key={point.segmentId}
                 type="button"
                 onClick={() => jumpTo(point.startSeconds)}
-                className="flex w-full items-start gap-2 rounded-md border border-[#26313d] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-start gap-2 rounded-md border border-[#1264bd] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span className="shrink-0 font-mono text-[#60a5fa]">
                   {formatTimestamp(point.startSeconds)}
@@ -151,11 +149,22 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
         ))}
         {pending != null && (
           <div className="space-y-2">
-            <p className="whitespace-pre-wrap break-words rounded-lg bg-[#26313d] p-3">
+            <p className="whitespace-pre-wrap ml-7 break-words rounded-lg bg-blue-900 p-3">
               {pending}
             </p>
             <p role="status" className="text-slate-400">
-              Reading the lecture...
+              Reading the lecture
+              <span aria-hidden="true">
+                {[0, 200, 400].map((delay) => (
+                  <span
+                    key={delay}
+                    className="inline-block animate-[typing-dot_1.4s_infinite]"
+                    style={{ animationDelay: `${delay}ms` }}
+                  >
+                    .
+                  </span>
+                ))}
+              </span>
             </p>
           </div>
         )}
