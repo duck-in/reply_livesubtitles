@@ -30,6 +30,7 @@ export function Transcript({
 }: TranscriptProps) {
   const [data, setData] = useState<IndexedSegment[] | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState("");
+  const listRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
@@ -64,9 +65,18 @@ export function Transcript({
 
   useEffect(() => {
     if (isSearching) return;
+    const container = listRef.current;
     const el = activeRef.current;
-    if (!activeId || !el || el.offsetParent === null) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!activeId || !container || !el || el.offsetParent === null) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const top =
+      container.scrollTop +
+      (elRect.top - containerRect.top) -
+      (containerRect.height - elRect.height) / 2;
+
+    container.scrollTo({ top, behavior: "smooth" });
   }, [activeId, isSearching, playCount]);
 
   if (data === undefined) {
@@ -108,7 +118,10 @@ export function Transcript({
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2">
+      <div
+        ref={listRef}
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2"
+      >
         {visibleSegments.length > 0 ? (
           visibleSegments.map((i) => {
             const isActive = i.id === activeId;
