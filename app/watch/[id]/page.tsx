@@ -30,7 +30,7 @@ export default function WatchPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#11131a] text-sm text-slate-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#0b111e] text-sm text-slate-400">
           Loading stream...
         </div>
       }

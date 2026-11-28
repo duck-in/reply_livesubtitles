@@ -7,10 +7,12 @@ export const TAB_CONTENT: Record<
   JSX.Element
 > = {
   sections: (
-    <div className="flex items-start justify-center pt-5">No Sections</div>
+    <div className="flex items-start justify-center pt-5 text-slate-400">
+      No Sections
+    </div>
   ),
   playlist: (
-    <div className="flex items-start justify-center pt-5">
+    <div className="flex items-start justify-center pt-5 text-slate-400">
       Not part of playlist
     </div>
   ),

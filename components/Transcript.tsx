@@ -61,13 +61,13 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
   if (data === undefined) {
     return (
       <div className="flex justify-center items-center h-full">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-zinc-700 border-t-cyan-400" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#223250] border-t-[#43b0f1]" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col my-2 gap-3 overflow-y-auto">
+    <div className="flex flex-col my-2 gap-3 overflow-y-auto px-1">
       {data.map((i) => {
         const isActive = i.id === activeId;
         return (
@@ -75,17 +75,17 @@ export function Transcript({ currentTime, seekTo }: TranscriptProps) {
             key={i.id}
             ref={isActive ? activeRef : null}
             onClick={() => seekTo(i.startSeconds)}
-            className={`border-l-4 text-base pl-2 cursor-pointer leading-relaxed ${
+            className={`border-l-4 text-base pl-2.5 cursor-pointer leading-relaxed transition-colors ${
               isActive
-                ? "text-white border-red-500"
-                : "text-slate-600 border-black"
+                ? "text-white border-[#bf3232]"
+                : "text-slate-400 border-transparent hover:text-slate-200"
             }`}
           >
             <span
-              className={`mr-2 inline-block rounded-lg px-1.5 py-0.5 font-mono text-xs align-baseline ${
+              className={`mr-2 inline-block rounded-md px-1.5 py-0.5 font-mono text-xs align-baseline ${
                 isActive
-                  ? "bg-slate-500 text-white"
-                  : "bg-slate-800 text-slate-500"
+                  ? "bg-[#43b0f1] text-[#0b111e] font-semibold"
+                  : "bg-[#1b2944] text-slate-400"
               }`}
             >
               {secondsToString(i.startSeconds)}

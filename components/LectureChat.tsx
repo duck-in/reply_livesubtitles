@@ -132,13 +132,11 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
             key={message.id}
             className={
               message.role === "user"
-                ? "ml-7 rounded-lg bg-blue-900 p-3"
-                : "rounded-lg bg-white p-3 mr-7 space-y-2"
+                ? "ml-7 rounded-lg bg-[#002e6b] p-3 ring-1 ring-[#43b0f1]/30"
+                : "mr-7 space-y-2 rounded-lg border border-[#223250] bg-[#152036] p-3"
             }
           >
-            <p
-              className={`whitespace-pre-wrap break-words leading-relaxed ${message.role === "user" ? "text-slate-100" : "text-black"}`}
-            >
+            <p className="whitespace-pre-wrap break-words leading-relaxed text-[#e8eef1]">
               {message.content}
             </p>
             {message.jumpPoints?.map((point) => (
@@ -146,22 +144,22 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                 key={point.segmentId}
                 type="button"
                 onClick={() => jumpTo(point.startSeconds)}
-                className="cursor-pointer flex w-full items-start gap-2 rounded-md border border-[#1264bd] px-3 py-2 text-left text-xs hover:border-[#60a5fa] disabled:cursor-not-allowed disabled:opacity-60"
+                className="cursor-pointer flex w-full items-start gap-2 rounded-md border border-[#223250] bg-[#0b111e]/70 px-3 py-2 text-left text-xs transition hover:border-[#43b0f1] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span className="shrink-0 font-mono text-[#1667c9]">
+                <span className="shrink-0 font-mono font-semibold text-[#43b0f1]">
                   {formatTimestamp(point.startSeconds)}
                 </span>
-                <span className="break-words text-black">{point.label}</span>
+                <span className="break-words text-slate-200">{point.label}</span>
               </button>
             ))}
           </div>
         ))}
         {pending != null && (
           <div className="space-y-2">
-            <p className="whitespace-pre-wrap ml-7 break-words rounded-lg bg-blue-900 p-3">
+            <p className="whitespace-pre-wrap ml-7 break-words rounded-lg bg-[#002e6b] p-3 text-[#e8eef1] ring-1 ring-[#43b0f1]/30">
               {pending}
             </p>
-            <p role="status" className="text-slate-400">
+            <p role="status" className="text-[#43b0f1]">
               Reading the lecture
               <span aria-hidden="true">
                 {[0, 200, 400].map((delay) => (
@@ -180,15 +178,15 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
       </div>
       <form
         onSubmit={sendQuestion}
-        className="space-y-2 border-t border-[#26313d] p-3"
+        className="space-y-2 border-t border-[#223250] p-3"
       >
         {seekError && (
-          <p role="alert" className="text-xs text-red-300">
+          <p role="alert" className="text-xs text-red-400">
             {seekError}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-xs text-red-300">
+          <p role="alert" className="text-xs text-red-400">
             {error}
           </p>
         )}
@@ -212,7 +210,7 @@ export function LectureChat({ lectureId, onSeek }: LectureChatProps) {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            className="relative w-full resize-none rounded-md border border-[#26313d] bg-[#11171d] p-2 text-white outline-none focus:border-[#60a5fa]"
+            className="relative w-full resize-none rounded-md border border-[#223250] bg-[#0b111e] p-2 text-slate-100 placeholder-slate-500 outline-none focus:border-[#43b0f1]"
           />
         </div>
         <button type="submit" className="hidden"></button>

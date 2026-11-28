@@ -33,7 +33,7 @@ function TabHeader({ tab, selectedTab, setSelectedTab }: TabHeaderProps) {
       onClick={() => setSelectedTab(tab)}
       className={`py-3 transition cursor-pointer ${
         selectedTab === tab
-          ? "border-b-2 border-[#3070b3] bg-[#161d24] text-white"
+          ? "border-b-2 border-[#43b0f1] bg-[#152036] text-white"
           : "text-slate-400 hover:text-slate-200"
       }`}
     >
@@ -84,7 +84,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
                 <h1 className="text-2xl line-clamp-2 font-bold text-white">
                   {stream.title}
                 </h1>
-                <p className="text-base text-slate-500">{stream.lecturer}</p>
+                <p className="text-base text-slate-400">{stream.lecturer}</p>
                 <p className="flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
                   <span>{stream.dateLabel}</span>
                   <span>·</span>
@@ -97,7 +97,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => setPanelOpen(true)}
-                  className="cursor-pointer rounded-md border border-[#26313d] bg-[#0f1419] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#3070b3] hover:text-white"
+                  className="cursor-pointer rounded-md border border-[#223250] bg-[#111a2c] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#43b0f1] hover:text-white"
                 >
                   Panels
                 </button>
@@ -106,16 +106,16 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
           </div>
 
           <div>
-            <div className="flex h-fit w-fit items-center gap-1 whitespace-nowrap rounded-lg bg-[#202433] px-3 py-1 dark:bg-secondary-light">
+            <div className="flex h-fit w-fit items-center gap-1 whitespace-nowrap rounded-lg border border-[#223250] bg-[#111a2c] px-3 py-1 text-slate-300">
               <button
-                className="group text-4 hover:text-1 flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10"
+                className="group flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[#1b2944] hover:text-white active:scale-95"
                 title="Share"
               >
                 <Share2 />
               </button>
               <div className="relative inline-block">
                 <button
-                  className="group text-4 hover:text-1 flex h-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10 w-8"
+                  className="group flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[#1b2944] hover:text-white active:scale-95"
                   title="Attachments and downloads"
                 >
                   <Download />
@@ -123,7 +123,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               </div>
               <div className="relative inline-block">
                 <button
-                  className="group text-4 hover:text-1 flex h-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10 min-w-0 gap-1.5 px-2"
+                  className="group flex h-8 min-w-0 items-center justify-center gap-1.5 rounded px-2 transition-colors hover:bg-[#1b2944] hover:text-white active:scale-95"
                   title="Change view, current: Combined view"
                 >
                   <LucideSwitchCamera />
@@ -131,7 +131,7 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               </div>
               <button
                 type="button"
-                className="group text-4 hover:text-1 flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10"
+                className="group flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[#1b2944] hover:text-white active:scale-95"
                 title="Keyboard shortcuts"
                 aria-label="Keyboard shortcuts"
               >
@@ -139,14 +139,14 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
               </button>
               <button
                 type="button"
-                className="group text-4 hover:text-1 flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10"
+                className="group flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[#1b2944] hover:text-white active:scale-95"
                 title="Issues with the stream? Report a problem"
                 aria-label="Report a problem"
               >
                 <Keyboard />
               </button>
               <button
-                className="group text-4 hover:text-1 flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-black/5 active:scale-95 dark:hover:bg-white/10"
+                className="group flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[#bf3232]/20 hover:text-[#bf3232] active:scale-95"
                 title="Issues with the stream? Report a problem"
                 aria-label="Report a problem"
               >
@@ -157,15 +157,15 @@ export function WatchViewClient({ stream }: WatchViewClientProps) {
         </div>
 
         <aside
-          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#526b86] bg-[#161d24] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
+          className={`${panelOpen ? "flex" : "hidden"} h-150 w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#223250] bg-[#111a2c] xl:h-[calc(100vh-6.5rem)] xl:w-96`}
         >
           {/* Sidebar Tabs */}
 
-          <div className="flex justify-end border-b py-1.5 pr-1 border-[#26313d] bg-[#11171d] text-xs font-semibold">
-            <X onClick={() => setPanelOpen(false)} className="cursor-pointer" />
+          <div className="flex justify-end border-b border-[#223250] bg-[#0e1525] py-1.5 pr-1 text-xs font-semibold text-slate-300">
+            <X onClick={() => setPanelOpen(false)} className="cursor-pointer hover:text-white" />
           </div>
 
-          <div className="grid grid-cols-4 border-b border-[#26313d] bg-[#11171d] text-xs font-semibold">
+          <div className="grid grid-cols-4 border-b border-[#223250] bg-[#0e1525] text-xs font-semibold">
             <TabHeader
               tab={"sections"}
               selectedTab={selectedTab}

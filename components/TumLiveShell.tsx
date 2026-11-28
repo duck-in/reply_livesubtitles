@@ -24,11 +24,11 @@ export function TumLiveShell({
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#11131a] text-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#0b111e] text-[#e8eef1]">
       {/* Top Header matching live.rbg.tum.de */}
-      <header className="flex h-14 shrink-0 items-center justify-between bg-[#11131a] px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#1b2944]/60 bg-[#0b111e] px-4 sm:px-6">
         <div className="flex items-center gap-4">
-          {/* TUM-Live Logo: Blue TUM mark + small red LIVE tag */}
+          {/* TUM-Live Logo */}
           <Link href="/" className="relative flex items-center group">
             <Image width={64} height={24} src="/logo.svg" alt="TUM Live Logo" />
           </Link>
@@ -39,7 +39,7 @@ export function TumLiveShell({
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search courses and lectures"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-[#1d2130] hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-[#1b2944] hover:text-white"
             >
               <svg
                 className="h-4 w-4"
@@ -63,7 +63,7 @@ export function TumLiveShell({
                 value={searchQuery}
                 onChange={(e) => onSearchChange?.(e.target.value)}
                 placeholder="Search courses or lectures..."
-                className="w-48 rounded-md border border-[#232838] bg-[#161923] px-3 py-1 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#3070b3] sm:w-64"
+                className="w-48 rounded-md border border-[#223250] bg-[#111a2c] px-3 py-1 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-[#43b0f1] sm:w-64"
               />
             )}
           </div>
@@ -74,7 +74,7 @@ export function TumLiveShell({
           <button
             type="button"
             aria-label="Notifications"
-            className="relative flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-[#1d2130] hover:text-white"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-[#1b2944] hover:text-white"
           >
             <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 006 14h12a1 1 0 00.707-1.707L18 11.586V8a6 6 0 00-6-6zm0 18a3 3 0 01-2.83-2h5.66A3 3 0 0112 20z" />
@@ -84,7 +84,7 @@ export function TumLiveShell({
           <button
             type="button"
             aria-label="User profile"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#3070b3]/60 bg-[#161923] text-[#60a5fa] transition hover:border-[#60a5fa]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#43b0f1]/50 bg-[#111a2c] text-[#43b0f1] transition hover:border-[#43b0f1] hover:text-white"
           >
             <svg
               className="h-4 w-4"
@@ -106,13 +106,13 @@ export function TumLiveShell({
       {/* Main Layout: Minimal Left Sidebar + Content */}
       <div className="flex min-h-0 flex-1">
         {leftBar && (
-          <aside className="hidden w-60 shrink-0 flex-col justify-between bg-[#11131a] px-4 pb-4 pt-3 lg:flex">
+          <aside className="hidden w-60 shrink-0 flex-col justify-between bg-[#0b111e] px-4 pb-4 pt-3 lg:flex">
             <div className="space-y-6 overflow-y-auto pr-1">
               {/* Semesters */}
               <div>
                 <div className="mb-2.5 flex items-center gap-2 px-2 text-xs font-semibold text-slate-200">
                   <svg
-                    className="h-3.5 w-3.5 text-slate-300"
+                    className="h-3.5 w-3.5 text-[#43b0f1]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -130,17 +130,17 @@ export function TumLiveShell({
                 <div className="space-y-1">
                   <Link
                     href="/"
-                    className="block rounded-lg bg-[#232846] px-3 py-2 text-xs font-medium text-white"
+                    className="block rounded-lg bg-[#002e6b] px-3 py-2 text-xs font-medium text-white ring-1 ring-[#43b0f1]/30"
                   >
                     Winter 2026/27
                   </Link>
 
                   {showAllSemesters && (
                     <div className="space-y-1 pt-1">
-                      <span className="block rounded-lg px-3 py-1.5 text-xs text-slate-400 hover:bg-[#161923] hover:text-slate-200 cursor-pointer">
+                      <span className="block rounded-lg px-3 py-1.5 text-xs text-slate-400 hover:bg-[#111a2c] hover:text-slate-200 cursor-pointer">
                         Summer 2026
                       </span>
-                      <span className="block rounded-lg px-3 py-1.5 text-xs text-slate-400 hover:bg-[#161923] hover:text-slate-200 cursor-pointer">
+                      <span className="block rounded-lg px-3 py-1.5 text-xs text-slate-400 hover:bg-[#111a2c] hover:text-slate-200 cursor-pointer">
                         Winter 2025/26
                       </span>
                     </div>
@@ -175,7 +175,7 @@ export function TumLiveShell({
               <div>
                 <div className="mb-2.5 flex items-center gap-2 px-2 text-xs font-semibold text-slate-200">
                   <svg
-                    className="h-3.5 w-3.5 text-slate-300"
+                    className="h-3.5 w-3.5 text-[#43b0f1]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -199,8 +199,8 @@ export function TumLiveShell({
                         href={`/watch/${stream.id}`}
                         className={`block rounded-md px-2 py-1.5 text-xs leading-snug transition ${
                           active
-                            ? "bg-[#232846] text-white font-medium"
-                            : "text-slate-400 hover:bg-[#161923] hover:text-slate-200"
+                            ? "bg-[#002e6b] text-white font-medium ring-1 ring-[#43b0f1]/30"
+                            : "text-slate-400 hover:bg-[#111a2c] hover:text-slate-200"
                         }`}
                       >
                         ({stream.courseCode}) {stream.courseName}
@@ -246,7 +246,7 @@ export function TumLiveShell({
         )}
 
         {/* Scrollable Main Content */}
-        <main className="flex-1 overflow-y-auto bg-[#11131a]">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-[#0b111e]">{children}</main>
       </div>
     </div>
   );

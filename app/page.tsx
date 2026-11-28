@@ -31,7 +31,7 @@ export default function HomePage() {
           </h1>
 
           <section id="recent-vods" className="space-y-3.5">
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="text-base font-semibold text-slate-200">
               Recent VODs
             </h2>
 

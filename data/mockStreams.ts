@@ -22,7 +22,7 @@ export const MOCK_STREAMS: MockStream[] = [
     semester: "2022S",
     dateLabel: "Wed, 11 May 2022, 13:15",
     duration: "00:38:29",
-    thumbnailAccent: "#3070b3",
+    thumbnailAccent: "#43b0f1",
   },
 ];
 
