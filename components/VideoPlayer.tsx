@@ -26,9 +26,21 @@ export function VideoPlayer({
         <track
           src={"/lecture_transcript.vtt"}
           kind="subtitles"
-          srcLang="en"
-          label="German"
+          srcLang="de"
+          label="Deutsch"
           default
+        />
+        <track
+          src={"/lecture_transcript_en.vtt"}
+          kind="subtitles"
+          srcLang="en"
+          label="English"
+        />
+        <track
+          src={"/lecture_transcript_it.vtt"}
+          kind="subtitles"
+          srcLang="it"
+          label="Italiano"
         />
       </video>
     </div>
